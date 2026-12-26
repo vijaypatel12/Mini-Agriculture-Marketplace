@@ -274,6 +274,9 @@ class OrderItem(Base):
     offer_title: Mapped[str | None] = mapped_column(String(150))
     quantity: Mapped[int]
 
+    # Only for showing the product's current photo; None once the product is deleted.
+    product: Mapped[Product | None] = relationship(lazy="joined")
+
 
 class OrderStatusHistory(Base):
     """One row per status an order has had, starting with "pending" when it is placed."""

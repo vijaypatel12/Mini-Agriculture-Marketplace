@@ -6,6 +6,7 @@ import { StatusBadge } from "../components/OrderStatus";
 import OrderSummary from "../components/OrderSummary";
 import OrderTimeline from "../components/OrderTimeline";
 import PageHeader from "../components/PageHeader";
+import ProductImage from "../components/ProductImage";
 import { getErrorMessage, orderApi } from "../services/api";
 import { formatDate, formatDay, formatINR, formatTime } from "../utils/format";
 
@@ -116,8 +117,13 @@ export default function OrderTracking() {
                   <p className="text-sm text-stone-500">Sold by {group.seller_name}</p>
                   <ul className="mt-2 divide-y divide-stone-100">
                     {group.items.map((item, index) => (
-                      <li key={`${item.product_id}-${index}`} className="flex items-start justify-between gap-4 py-2.5">
-                        <div className="min-w-0">
+                      <li key={`${item.product_id}-${index}`} className="flex items-center gap-4 py-2.5">
+                        <ProductImage
+                          product={{ name: item.product_name, image_url: item.image_url }}
+                          className="size-12 shrink-0 rounded-lg"
+                          iconClassName="size-6"
+                        />
+                        <div className="min-w-0 flex-1">
                           <p className="font-medium break-words text-stone-900">{item.product_name}</p>
                           <p className="text-sm text-stone-600 tabular-nums">
                             Quantity: {item.quantity} × {formatINR(item.unit_price)}

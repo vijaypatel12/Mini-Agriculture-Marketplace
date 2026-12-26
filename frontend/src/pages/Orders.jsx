@@ -5,6 +5,7 @@ import { EmptyState, ErrorState, PageLoader, Spinner } from "../components/Feedb
 import InvoiceButton from "../components/InvoiceButton";
 import { StatusBadge } from "../components/OrderStatus";
 import PageHeader from "../components/PageHeader";
+import ProductImage from "../components/ProductImage";
 import { useToast } from "../context/ToastContext";
 import { getErrorMessage, orderApi } from "../services/api";
 import { formatDate, formatDay, formatINR, formatTime, GST_RATE, pluralize } from "../utils/format";
@@ -22,8 +23,13 @@ function OrderDetails({ order }) {
             </p>
             <ul className="divide-y divide-stone-100">
               {group.items.map((item, index) => (
-                <li key={`${item.product_id}-${index}`} className="flex items-center justify-between gap-4 px-4 py-3">
-                  <div className="min-w-0">
+                <li key={`${item.product_id}-${index}`} className="flex items-center gap-4 px-4 py-3">
+                  <ProductImage
+                    product={{ name: item.product_name, image_url: item.image_url }}
+                    className="size-12 shrink-0 rounded-lg"
+                    iconClassName="size-6"
+                  />
+                  <div className="min-w-0 flex-1">
                     <p className="truncate font-medium text-stone-900">{item.product_name}</p>
                     <p className="text-sm text-stone-500 tabular-nums">
                       {formatINR(item.unit_price)} × {item.quantity}

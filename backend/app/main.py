@@ -1,4 +1,5 @@
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -39,6 +40,10 @@ def handle_integrity_error(_request: Request, _exc: IntegrityError) -> JSONRespo
 
 for module in (auth, catalog, products, cart, orders, admin, invoices, addresses, offers):
     app.include_router(module.router)
+
+# Photos of the sample products, kept in the repository so they survive every
+# deploy and restart (uploads do not on hosts without permanent storage).
+app.mount("/api/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
 
 # Uploaded product images. Only files the upload endpoint wrote are ever in here.
 settings.upload_dir.mkdir(parents=True, exist_ok=True)

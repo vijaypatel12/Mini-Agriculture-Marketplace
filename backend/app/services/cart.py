@@ -38,6 +38,7 @@ def cart_lines(db: Session, items: Iterable[CartItem]) -> list[Line]:
                 available_stock=product.stock,
                 original_unit_price=product.price if offer else None,
                 offer_title=offer.title if offer else None,
+                image_url=product.image_url,
             )
         )
     return lines

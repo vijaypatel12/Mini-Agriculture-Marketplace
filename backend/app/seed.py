@@ -16,11 +16,12 @@ from app.models import Category, Product, Role, Seller, User
 from app.security import hash_password
 
 PRODUCTS = [
-    # name, description, category, seller, price, stock
-    ("Wheat Seeds", "Wheat seeds for sowing", "Seeds", "Seller A", Decimal(500), 10),
-    ("Urea Fertilizer", "Nitrogen fertilizer for crops", "Fertilizers", "Seller B", Decimal(300), 5),
-    ("Mustard Seeds", "Mustard seeds for sowing", "Seeds", "Seller A", Decimal(700), 0),
+    # name, description, category, seller, price, stock, photo in app/static/products
+    ("Wheat Seeds", "Wheat seeds for sowing", "Seeds", "Seller A", Decimal(500), 10, "wheat-seeds.jpg"),
+    ("Urea Fertilizer", "Nitrogen fertilizer for crops", "Fertilizers", "Seller B", Decimal(300), 5, "urea-fertilizer.jpg"),
+    ("Mustard Seeds", "Mustard seeds for sowing", "Seeds", "Seller A", Decimal(700), 0, "mustard-seeds.jpg"),
 ]
+PHOTO_URL = "/api/static/products/"
 
 
 def _get_or_create(db: Session, model, name: str):
@@ -33,14 +34,20 @@ def _get_or_create(db: Session, model, name: str):
 
 
 def seed(db: Session) -> None:
-    for name, description, category_name, seller_name, price, stock in PRODUCTS:
+    for name, description, category_name, seller_name, price, stock, photo in PRODUCTS:
         category = _get_or_create(db, Category, category_name)
         seller = _get_or_create(db, Seller, seller_name)
-        if not db.scalar(select(Product.id).where(Product.name == name, Product.seller_id == seller.id)):
+        product = db.scalar(select(Product).where(Product.name == name, Product.seller_id == seller.id))
+        if product:
+            # Give an existing sample product its photo, unless it already has one.
+            if product.image_url is None:
+                product.image_url = PHOTO_URL + photo
+        else:
             db.add(
                 Product(
                     name=name,
                     description=description,
+                    image_url=PHOTO_URL + photo,
                     price=price,
                     stock=stock,
                     category_id=category.id,

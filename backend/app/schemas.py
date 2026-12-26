@@ -187,6 +187,7 @@ class LineOut(BaseModel):
     quantity: int
     line_total: Amount
     available_stock: int | None = None  # cart lines only: units in stock right now
+    image_url: str | None = None  # the product's current photo; null if it has none or was deleted
 
 
 class SellerGroup(BaseModel):

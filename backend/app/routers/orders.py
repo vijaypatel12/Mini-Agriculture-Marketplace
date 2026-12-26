@@ -28,6 +28,7 @@ def order_response(order: Order) -> OrderOut:
             quantity=item.quantity,
             original_unit_price=item.original_price,
             offer_title=item.offer_title,
+            image_url=item.product.image_url if item.product else None,
         )
         for item in order.items
     ]

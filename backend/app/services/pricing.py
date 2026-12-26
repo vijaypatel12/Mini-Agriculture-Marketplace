@@ -19,6 +19,7 @@ class Line:
     available_stock: int | None = None
     original_unit_price: Decimal | None = None  # set only when an offer applied
     offer_title: str | None = None
+    image_url: str | None = None
 
     @property
     def total(self) -> Decimal:
@@ -60,6 +61,7 @@ def group_by_seller(lines: Iterable[Line]) -> list[SellerGroup]:
                 quantity=line.quantity,
                 line_total=line.total,
                 available_stock=line.available_stock,
+                image_url=line.image_url,
             )
         )
         group.subtotal += line.total

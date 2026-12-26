@@ -6,6 +6,7 @@ import AddressForm from "../components/AddressForm";
 import { ErrorState, FormAlert, PageLoader, Spinner } from "../components/Feedback";
 import OrderSummary from "../components/OrderSummary";
 import PageHeader from "../components/PageHeader";
+import ProductImage from "../components/ProductImage";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
 import { useToast } from "../context/ToastContext";
@@ -254,8 +255,13 @@ export default function Checkout() {
                   </div>
                   <ul className="divide-y divide-stone-100">
                     {group.items.map((item) => (
-                      <li key={item.product_id} className="flex items-center justify-between gap-4 px-4 py-3">
-                        <div className="min-w-0">
+                      <li key={item.product_id} className="flex items-center gap-4 px-4 py-3">
+                        <ProductImage
+                    product={{ name: item.product_name, image_url: item.image_url }}
+                    className="size-12 shrink-0 rounded-lg"
+                    iconClassName="size-6"
+                  />
+                        <div className="min-w-0 flex-1">
                           <p className="truncate font-medium text-stone-900">{item.product_name}</p>
                           <p className="text-sm text-stone-500 tabular-nums">
                             {formatINR(item.unit_price)} × {item.quantity}
