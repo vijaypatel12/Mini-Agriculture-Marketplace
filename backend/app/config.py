@@ -23,7 +23,10 @@ class Settings(BaseSettings):
     upload_dir: Path = BACKEND_DIR / "uploads"  # product images uploaded by admins
     cors_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
     # Extra allowed origins as a pattern, for hosts whose address is not known in advance.
-    cors_origin_regex: str = ""
+    # The default covers this project's Render sites, whose address may carry a suffix
+    # (bharat-agrolink-29lt.onrender.com), so the deployed frontend works without
+    # any dashboard setting.
+    cors_origin_regex: str = r"https://bharat-agrolink(-[a-z0-9]+)?\.onrender\.com"
     # A built copy of the frontend, committed so the API can serve the whole site.
     frontend_dist: Path = BACKEND_DIR / "site"
 
