@@ -1,0 +1,175 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces", ui-serif, Georgia, serif;
+
+  /* Forest green: the brand colour */
+  --color-brand-50: #f0f7f1;
+  --color-brand-100: #dbecdd;
+  --color-brand-200: #b9d9be;
+  --color-brand-300: #8cbf96;
+  --color-brand-400: #5c9f6b;
+  --color-brand-500: #3b824d;
+  --color-brand-600: #2a683b;
+  --color-brand-700: #225331;
+  --color-brand-800: #1d4329;
+  --color-brand-900: #173722;
+  --color-brand-950: #0b1f12;
+
+  /* Turmeric: accents and highlights */
+  --color-harvest-50: #fdf8e7;
+  --color-harvest-100: #fbefc4;
+  --color-harvest-300: #f5cf5c;
+  --color-harvest-400: #efb92e;
+  --color-harvest-500: #dd9c12;
+  --color-harvest-600: #b9780b;
+  --color-harvest-700: #8f590d;
+
+  /* Page backgrounds */
+  --color-cream: #faf7ef;
+  --color-sand: #f1ecdf;
+
+  --animate-fade-up: fade-up 0.5s ease-out both;
+  --animate-slide-in: slide-in 0.25s ease-out both;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes slide-in {
+    from {
+      opacity: 0;
+      transform: translateX(16px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-cream font-sans text-stone-800 antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display tracking-tight text-brand-950;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-600;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .card {
+    @apply rounded-2xl border border-stone-200/80 bg-white shadow-sm;
+  }
+
+  /* Every button variant works on its own ("btn-primary") or with "btn". */
+  .btn,
+  .btn-primary,
+  .btn-accent,
+  .btn-outline,
+  .btn-secondary,
+  .btn-danger,
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold whitespace-nowrap transition duration-200 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
+  }
+
+  .btn-primary {
+    @apply bg-brand-700 text-white shadow-sm hover:bg-brand-800;
+  }
+
+  .btn-accent {
+    @apply bg-harvest-400 text-brand-950 shadow-sm hover:bg-harvest-300;
+  }
+
+  .btn-outline,
+  .btn-secondary {
+    @apply border border-stone-300 bg-white text-stone-800 hover:border-brand-600 hover:text-brand-700;
+  }
+
+  .btn-danger {
+    @apply border border-red-200 bg-white text-red-700 hover:bg-red-50;
+  }
+
+  .btn-ghost {
+    @apply text-stone-700 hover:bg-brand-50 hover:text-brand-800;
+  }
+
+  .btn-lg {
+    @apply px-7 py-3.5 text-base;
+  }
+
+  .btn-icon {
+    @apply inline-flex size-8 items-center justify-center rounded-lg border border-stone-300 bg-white text-stone-700 transition hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-40;
+  }
+
+  .label {
+    @apply mb-1.5 block text-sm font-medium text-stone-700;
+  }
+
+  .input {
+    @apply block w-full rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm text-stone-900 transition placeholder:text-stone-400 focus:border-brand-600 focus:ring-3 focus:ring-brand-600/15 focus:outline-none disabled:bg-stone-100 disabled:text-stone-500;
+  }
+
+  .input-error {
+    @apply border-red-400 focus:border-red-500 focus:ring-red-500/15;
+  }
+
+  .eyebrow {
+    @apply text-xs font-semibold tracking-[0.18em] text-brand-600 uppercase;
+  }
+
+  .skeleton {
+    @apply animate-pulse rounded-lg bg-stone-200/80;
+  }
+
+  /* Deep green panel with a soft glow: hero, sign-in panel, call to action. */
+  .hero-surface {
+    background-color: var(--color-brand-900);
+    background-image:
+      radial-gradient(60rem 30rem at 85% -10%, color-mix(in oklab, var(--color-brand-500) 45%, transparent), transparent),
+      radial-gradient(40rem 24rem at 0% 110%, color-mix(in oklab, var(--color-harvest-500) 25%, transparent), transparent);
+  }
+
+  .hero-hatch {
+    opacity: 0.07;
+    background-image: repeating-linear-gradient(115deg, #fff 0 1px, transparent 1px 22px);
+  }
+}
