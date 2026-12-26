@@ -1,19 +1,19 @@
 # Render Blueprint: in the Render dashboard choose New > Blueprint and pick this repo.
 #
-# The whole site runs from the first service: it builds the frontend and the API
-# serves it, so the site and the API share one address and need no settings to
-# find each other. The second service is the same frontend as a separate static site.
+# The whole site runs from the first service: the API also serves the built copy
+# of the frontend kept in backend/site, so the site and the API share one address.
+# After changing the frontend, rebuild it and copy frontend/dist to backend/site. The second service is the same frontend as a separate static site.
 
 services:
   - type: web
     name: bharat-agrolink-api
     runtime: python
     plan: free
-    # RENDER_EXTERNAL_URL is this service's own public address, set by Render.
-    buildCommand: pip install -r backend/requirements.txt && cd frontend && npm ci && VITE_API_URL=$RENDER_EXTERNAL_URL npm run build
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
     # The seed creates the tables, the sample products and the admin account,
     # and leaves anything that already exists alone.
-    startCommand: cd backend && python -m app.seed && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    startCommand: python -m app.seed && uvicorn app.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /api/health
     envVars:
       - key: PYTHON_VERSION
