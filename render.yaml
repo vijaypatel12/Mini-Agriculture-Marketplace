@@ -1,32 +1,35 @@
 # Render Blueprint: in the Render dashboard choose New > Blueprint and pick this repo.
 #
-# The two services need each other's public address. They are written below
-# assuming Render gives each service the address matching its name. If a name is
-# already taken Render adds a suffix to the address; then update CORS_ORIGINS
-# (backend) and VITE_API_URL (frontend) in the dashboard and redeploy both.
+# The whole site runs from the first service: it builds the frontend and the API
+# serves it, so the site and the API share one address and need no settings to
+# find each other. The second service is the same frontend as a separate static site.
 
 services:
   - type: web
     name: bharat-agrolink-api
     runtime: python
     plan: free
-    rootDir: backend
-    buildCommand: pip install -r requirements.txt
+    # RENDER_EXTERNAL_URL is this service's own public address, set by Render.
+    buildCommand: pip install -r backend/requirements.txt && cd frontend && npm ci && VITE_API_URL=$RENDER_EXTERNAL_URL npm run build
     # The seed creates the tables, the sample products and the admin account,
     # and leaves anything that already exists alone.
-    startCommand: python -m app.seed && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    startCommand: cd backend && python -m app.seed && uvicorn app.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /api/health
     envVars:
       - key: PYTHON_VERSION
         value: 3.13.5
+      - key: NODE_VERSION
+        value: 22.12.0
       - key: SECRET_KEY
         generateValue: true
       - key: ADMIN_EMAIL
         sync: false # asked for when the Blueprint is created
       - key: ADMIN_PASSWORD
         sync: false
-      - key: CORS_ORIGINS
-        value: '["https://bharat-agrolink.onrender.com"]'
+      # The separate static site below. Render adds a suffix to its address when
+      # the name is taken, so the suffix is allowed for.
+      - key: CORS_ORIGIN_REGEX
+        value: 'https://bharat-agrolink(-[a-z0-9]+)?\.onrender\.com'
       # The free plan has no permanent storage: the SQLite database and uploaded
       # images are wiped on every deploy and restart. To keep them, move to a paid
       # plan, attach a disk mounted at /var/data and set:

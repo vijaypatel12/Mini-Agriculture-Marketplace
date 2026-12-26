@@ -22,6 +22,10 @@ class Settings(BaseSettings):
     admin_password: str = ""
     upload_dir: Path = BACKEND_DIR / "uploads"  # product images uploaded by admins
     cors_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
+    # Extra allowed origins as a pattern, for hosts whose address is not known in advance.
+    cors_origin_regex: str = ""
+    # The built frontend (npm run build). When it exists the API serves it too.
+    frontend_dist: Path = BACKEND_DIR.parent / "frontend" / "dist"
 
 
 settings = Settings()

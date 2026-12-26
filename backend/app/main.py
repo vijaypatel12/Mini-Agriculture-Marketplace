@@ -2,9 +2,11 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.exception_handlers import http_exception_handler
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy.exc import IntegrityError
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.config import settings
 from app.init_db import init_db
@@ -22,6 +24,7 @@ app = FastAPI(title="Bharat Agrolink Marketplace API", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,
+    allow_origin_regex=settings.cors_origin_regex or None,
     allow_methods=["*"],
     allow_headers=["*"],
     expose_headers=["Content-Disposition"],  # lets the browser read the invoice file name
@@ -45,3 +48,18 @@ app.mount("/api/uploads", StaticFiles(directory=settings.upload_dir), name="uplo
 @app.get("/api/health", tags=["Health"])
 def health():
     return {"status": "ok"}
+
+
+@app.exception_handler(404)
+async def serve_frontend(request: Request, exc: StarletteHTTPException):
+    """Anything that is not an API route belongs to the built frontend: a real
+    file is sent as it is, and every other path gets the app, which picks the page."""
+    dist = settings.frontend_dist.resolve()
+    path = request.url.path
+    is_page = request.method == "GET" and path != "/api" and not path.startswith("/api/")
+    if not is_page or not (dist / "index.html").is_file():
+        return await http_exception_handler(request, exc)
+    file = (dist / path.lstrip("/")).resolve()
+    if file.is_file() and file.is_relative_to(dist):
+        return FileResponse(file)
+    return FileResponse(dist / "index.html")
